@@ -1889,7 +1889,7 @@ dialog.dialog-visor[open] {
 .prose-tech pre {
   position: relative;
   overflow-x: auto;
-  padding: 1rem 1.15rem;
+  padding: 2.5rem 1.15rem 1.05rem;
   margin: 1.25rem 0;
   border-radius: 10px;
   border: 1px solid var(--border-strong);

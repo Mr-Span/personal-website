@@ -15,6 +15,7 @@ import {
   PIXEL_GLYPHS,
 } from '@/data/showcase-modules';
 import { getResumeData } from '@/lib/resume-loader';
+import { absoluteUrl, withBase } from '@/data/site';
 
 const resume = getResumeData();
 const allProjects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -22,11 +23,55 @@ const showcaseModules = buildShowcaseModules(resume, allProjects);
 const caseStudies = allProjects.filter((p) => p.data.tier === 'case-study');
 const additionalProjects = allProjects.filter((p) => p.data.tier === 'showcase-card');
 
+const homeStructuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${absoluteUrl('/')}#website`,
+    name: `${resume.profile.name} — Applied AI, Automation & Robotics`,
+    url: absoluteUrl('/'),
+    description:
+      'Portfolio and technical blog of Claudiu Șpan: RoboDK MCP Server & PySide6 AI Copilot, enterprise Agentic AI & UiPath RPA, QUADYX autonomous UAV perception, and cyber-physical robotics.',
+    inLanguage: 'en',
+    author: { '@id': `${absoluteUrl('/')}#person` },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'RoboDK MCP Server & Native Copilot Add-in',
+    alternateName: ['robodk-mcp', 'RobotDK MCP', 'RoboDK AI Copilot'],
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Windows',
+    url: absoluteUrl('/blog/building-robodk-mcp-copilot/'),
+    author: { '@id': `${absoluteUrl('/')}#person` },
+    description:
+      'Hardened 31-tool Model Context Protocol (FastMCP) server and native PySide6 Copilot Add-in for RoboDK 6.2.3 featuring 0.17 ms warm kinematics, 1,800+ online library robots, viewport snapshots, simulation-only safety locks, and license-free JSON scene undo.',
+    keywords:
+      'RoboDK MCP, RobotDK MCP, RoboDK MCP server, RoboDK AI Copilot, Model Context Protocol robotics, FastMCP, PySide6, RoboDK Python API',
+  },
+];
+
+const HOME_KEYWORDS = [
+  'Claudiu Șpan',
+  'Applied AI Engineer',
+  'Automation Engineer',
+  'Robotics Engineer',
+  'RoboDK MCP',
+  'RobotDK MCP',
+  'RoboDK AI Copilot',
+  'Model Context Protocol robotics',
+  'Agentic AI',
+  'UiPath RPA',
+  'ROS 2',
+  'QUADYX',
+];
+
 const PROJECT_ANCHORS: Record<string, string> = {
   'enterprise-agentic-review': 'proj-flutter',
   'quadyx-autonomy': 'proj-quadyx',
   'electrocasnicu-rag': 'proj-electrocasnicu',
   'agri-rover': 'proj-agri-rover',
+  'robodk-mcp-copilot': 'proj-robodk-mcp',
 };
 
 const PIXEL_PALETTE: Record<string, string> = {
@@ -64,8 +109,10 @@ const graduationCapRects = gridToRects(GRADUATION_CAP_GRID);
 
 <BaseLayout
   title={`${resume.profile.name} — ${resume.profile.headline}`}
-  description={resume.profile.summary}
+  description="Applied AI, Automation & Robotics Engineer building RoboDK MCP servers & native AI copilots, enterprise Agentic AI & UiPath RPA workflows, and autonomous UAV perception systems."
   canonicalPath="/"
+  keywords={HOME_KEYWORDS}
+  structuredData={homeStructuredData}
   fullBleedHero
 >
   <!-- 1. Full-Bleed 3D Kinematic Hero + Right-Edge Personal Badge -->
@@ -390,33 +437,44 @@ const graduationCapRects = gridToRects(GRADUATION_CAP_GRID);
                   </span>
 
                   <div class="flex shrink-0 items-center gap-3.5">
-                    {project.data.liveUrl && (
-                      <a
-                        href={project.data.liveUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex min-h-[32px] items-center gap-1 font-medium text-tech underline-offset-4 hover:underline"
-                      >
-                        <span>Live</span>
-                        <span aria-hidden="true">&#8599;</span>
-                      </a>
-                    )}
-                    {project.data.visibility === 'public' && project.data.repoUrl && (
-                      <a
-                        href={project.data.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex min-h-[32px] items-center gap-1 font-medium text-ink underline-offset-4 hover:text-tech hover:underline"
-                      >
-                        <span>Repo</span>
-                        <span aria-hidden="true">&#8599;</span>
-                      </a>
-                    )}
-                    {!project.data.liveUrl && !(project.data.visibility === 'public' && project.data.repoUrl) && (
-                      <span class="text-[11px] uppercase tracking-[0.06em] text-muted">
-                        {project.data.visibility === 'public' ? 'Hardware Prototype' : 'Private'}
-                      </span>
-                    )}
+                      {project.data.blogSlug && (
+                        <a
+                          href={withBase(`/blog/${project.data.blogSlug}/`)}
+                          class="inline-flex min-h-[32px] items-center gap-1 font-medium text-tech underline-offset-4 hover:underline"
+                        >
+                          <span>Story</span>
+                          <span aria-hidden="true">&rarr;</span>
+                        </a>
+                      )}
+                      {project.data.liveUrl && (
+                        <a
+                          href={project.data.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex min-h-[32px] items-center gap-1 font-medium text-tech underline-offset-4 hover:underline"
+                        >
+                          <span>Live</span>
+                          <span aria-hidden="true">&#8599;</span>
+                        </a>
+                      )}
+                      {project.data.visibility === 'public' && project.data.repoUrl && (
+                        <a
+                          href={project.data.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="inline-flex min-h-[32px] items-center gap-1 font-medium text-ink underline-offset-4 hover:text-tech hover:underline"
+                        >
+                          <span>Repo</span>
+                          <span aria-hidden="true">&#8599;</span>
+                        </a>
+                      )}
+                      {!project.data.blogSlug &&
+                        !project.data.liveUrl &&
+                        !(project.data.visibility === 'public' && project.data.repoUrl) && (
+                          <span class="text-[11px] uppercase tracking-[0.06em] text-muted">
+                            {project.data.visibility === 'public' ? 'Hardware Prototype' : 'Private'}
+                          </span>
+                        )}
                   </div>
                 </div>
               </article>

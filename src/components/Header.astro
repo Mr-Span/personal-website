@@ -1,5 +1,5 @@
 ---
-import { withBase } from '@/data/site';
+import { SITE, withBase } from '@/data/site';
 
 interface Props {
   currentPath: string;
@@ -98,8 +98,8 @@ const isBlogRoute = isBlogIndex || normalizedPath.startsWith('/blog/');
           </div>
         </nav>
 
-        <!-- Right: Theme toggle only (no Download CV on blog routes) -->
-        <div class="flex items-center justify-self-end">
+        <!-- Right: Theme toggle + Contact me popover (no Download CV on blog routes) -->
+        <div class="flex items-center justify-self-end gap-2 sm:gap-2.5">
           <button
             id="theme-toggle"
             type="button"
@@ -119,7 +119,112 @@ const isBlogRoute = isBlogIndex || normalizedPath.startsWith('/blog/');
               </svg>
             </span>
           </button>
+
+          <button
+            id="blog-contact-toggle"
+            type="button"
+            popovertarget="blog-contact-popover"
+            aria-controls="blog-contact-popover"
+            aria-expanded="false"
+            aria-label="Contact me via Gmail or LinkedIn"
+            title="Contact me (Gmail / LinkedIn)"
+            class="header-contact-btn btn-press"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              class="h-4 w-4 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </svg>
+            <span class="hidden sm:inline">Contact me</span>
+          </button>
+
+          <div
+            id="blog-contact-popover"
+            popover="auto"
+            aria-label="Direct contact channels"
+            class="header-contact-popover"
+          >
+            <p class="header-contact-label">Direct Contact</p>
+            <div class="header-contact-actions">
+              <a
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SITE.email)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="header-contact-item"
+              >
+                <span class="header-contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                </span>
+                <span class="header-contact-meta">
+                  <span class="header-contact-title">Gmail</span>
+                  <span class="header-contact-sub">{SITE.email}</span>
+                </span>
+                <span class="header-contact-arrow" aria-hidden="true">&#8599;</span>
+              </a>
+
+              <a
+                href={SITE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="header-contact-item"
+              >
+                <span class="header-contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                    <rect x="2" y="9" width="4" height="12" />
+                    <circle cx="4" cy="4" r="2" />
+                  </svg>
+                </span>
+                <span class="header-contact-meta">
+                  <span class="header-contact-title">LinkedIn</span>
+                  <span class="header-contact-sub">linkedin.com/in/claudiuspan</span>
+                </span>
+                <span class="header-contact-arrow" aria-hidden="true">&#8599;</span>
+              </a>
+            </div>
+          </div>
         </div>
+
+        <script is:inline>
+          (() => {
+            const trigger = document.getElementById('blog-contact-toggle');
+            const panel = document.getElementById('blog-contact-popover');
+            if (!trigger || !panel) return;
+
+            const hasNativePopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+            if (hasNativePopover) {
+              panel.addEventListener('toggle', (ev) => {
+                trigger.setAttribute('aria-expanded', ev.newState === 'open' ? 'true' : 'false');
+              });
+            } else {
+              const setOpen = (open) => {
+                panel.toggleAttribute('data-fallback-open', open);
+                trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+              };
+              trigger.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                setOpen(!panel.hasAttribute('data-fallback-open'));
+              });
+              document.addEventListener('click', (ev) => {
+                if (!panel.contains(ev.target) && ev.target !== trigger) setOpen(false);
+              });
+              document.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape') setOpen(false);
+              });
+            }
+          })();
+        </script>
       </>
     ) : (
       <>

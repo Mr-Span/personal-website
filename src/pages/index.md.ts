@@ -8,6 +8,7 @@ const PROJECT_ANCHORS: Record<string, string> = {
   'quadyx-autonomy': 'proj-quadyx',
   'electrocasnicu-rag': 'proj-electrocasnicu',
   'agri-rover': 'proj-agri-rover',
+  'robodk-mcp-copilot': 'proj-robodk-mcp',
 };
 
 export const GET: APIRoute = async () => {
@@ -40,6 +41,7 @@ export const GET: APIRoute = async () => {
       const slug = p.id.replace(/\.mdx$/, '');
       const anchorId = PROJECT_ANCHORS[slug] ?? `proj-${slug}`;
       const details: string[] = [`Section: ${absoluteUrl(`/#${anchorId}`)}`];
+      if (p.data.blogSlug) details.push(`Story: ${absoluteUrl(`/blog/${p.data.blogSlug}/`)}`);
       if (p.data.liveUrl) details.push(`Live: ${p.data.liveUrl}`);
       if (p.data.visibility === 'public' && p.data.repoUrl) {
         details.push(`Source: ${p.data.repoUrl}`);

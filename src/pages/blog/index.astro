@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SubscribeForm from '@/components/SubscribeForm.astro';
-import { SITE, withBase } from '@/data/site';
+import { SITE, absoluteUrl, withBase } from '@/data/site';
 
 const publishedPosts = (await getCollection('blog'))
   .filter((post) => post.data.published)
@@ -11,19 +11,68 @@ const publishedPosts = (await getCollection('blog'))
 const allTags = Array.from(
   new Set(publishedPosts.flatMap((post) => post.data.tags)),
 ).sort();
+
+const blogStructuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    '@id': `${absoluteUrl('/blog/')}#blog`,
+    name: `Technical Blog — ${SITE.name}`,
+    url: absoluteUrl('/blog/'),
+    description:
+      'Engineering deep dives on RoboDK MCP servers, RobotDK AI copilots, industrial offline robot programming, enterprise Agentic AI, RAG evaluation, and cyber-physical robotics.',
+    inLanguage: 'en',
+    author: { '@id': `${absoluteUrl('/')}#person` },
+    blogPost: publishedPosts.map((post) => {
+      const slug = post.id.replace(/\.mdx$/, '');
+      return {
+        '@type': 'TechArticle',
+        headline: post.data.seoTitle ?? post.data.title,
+        url: absoluteUrl(`/blog/${slug}/`),
+        datePublished: post.data.publishedAt.toISOString(),
+        dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
+        description: post.data.seoDescription ?? post.data.summary,
+        keywords: (post.data.keywords ?? post.data.tags).join(', '),
+      };
+    }),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: absoluteUrl('/') },
+      { '@type': 'ListItem', position: 2, name: 'Technical Blog', item: absoluteUrl('/blog/') },
+    ],
+  },
+];
+
+const BLOG_KEYWORDS = [
+  'RoboDK MCP',
+  'RobotDK MCP',
+  'RoboDK AI Copilot',
+  'RoboDK MCP server',
+  'RoboDK MCP alternatives',
+  'Model Context Protocol robotics',
+  'industrial robotics AI',
+  'Agentic AI',
+  'RAG evaluation',
+  'Claudiu Șpan blog',
+];
 ---
 
 <BaseLayout
-  title={`Notes & Engineering Blog — ${SITE.name}`}
-  description="Engineering notes on enterprise Agentic AI, PII-safe orchestration, RAG evaluation, and cyber-physical robotics by Claudiu Șpan."
+  title={`Technical Blog — RoboDK MCP, Robotics & Agentic AI — ${SITE.name}`}
+  description="Technical blog by Claudiu Șpan covering RoboDK MCP servers and native AI copilots, industrial offline robot programming, enterprise Agentic AI, RAG systems, and cyber-physical robotics."
   canonicalPath="/blog/"
+  keywords={BLOG_KEYWORDS}
+  structuredData={blogStructuredData}
 >
   <header class="pb-8">
     <h1 class="font-display text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">
       {publishedPosts.length > 0 ? 'Technical Blog' : 'Notes'}
     </h1>
     <p class="mt-2.5 max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
-      Engineering notes on enterprise Agentic AI, PII-safe orchestration, RAG evaluation, and cyber-physical robotics.
+      Engineering deep dives on RoboDK MCP servers and AI copilots, industrial offline robot programming, enterprise Agentic AI, RAG evaluation, and cyber-physical robotics.
     </p>
 
     {allTags.length > 0 && (

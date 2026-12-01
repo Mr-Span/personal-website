@@ -18,6 +18,7 @@ export const ProjectFrontmatterSchema = z
     coverAsset: z.string().optional(),
     repoUrl: z.string().url().optional(),
     liveUrl: z.string().url().optional(),
+    blogSlug: z.string().min(1).optional(),
     screenshots: z
       .array(
         z.object({
@@ -52,13 +53,23 @@ export const ProjectFrontmatterSchema = z
     }
   });
 
+export const BlogFaqItemSchema = z.object({
+  question: z.string().min(5),
+  answer: z.string().min(10),
+});
+
 export const BlogFrontmatterSchema = z.object({
   title: z.string().min(1),
+  seoTitle: z.string().min(1).optional(),
+  seoDescription: z.string().min(20).optional(),
   publishedAt: z.coerce.date(),
+  updatedAt: z.coerce.date().optional(),
   tags: z.array(z.string().min(1)).min(1),
+  keywords: z.array(z.string().min(1)).optional(),
   summary: z.string().min(20),
   published: z.boolean().default(false),
   readingTime: z.string().min(1).default('5 min read'),
+  faq: z.array(BlogFaqItemSchema).optional(),
 });
 
 export type ProjectFrontmatter = z.infer<typeof ProjectFrontmatterSchema>;

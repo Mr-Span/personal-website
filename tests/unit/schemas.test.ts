@@ -14,6 +14,14 @@ import {
   type RailStationId,
 } from '../../src/data/showcase-modules';
 
+function parseScalar(rawVal: string): unknown {
+  if (rawVal === 'true') return true;
+  if (rawVal === 'false') return false;
+  if (/^-?\d+(\.\d+)?$/.test(rawVal)) return Number(rawVal);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(rawVal)) return rawVal;
+  return JSON.parse(rawVal);
+}
+
 function parseYamlFrontmatter(raw: string): Record<string, unknown> {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) {
@@ -22,6 +30,7 @@ function parseYamlFrontmatter(raw: string): Record<string, unknown> {
   const lines = match[1].split(/\r?\n/);
   const out: Record<string, unknown> = {};
   let currentListKey: string | null = null;
+  let currentObjItem: Record<string, unknown> | null = null;
 
   for (const line of lines) {
     const trimmed = line.trim();
@@ -29,11 +38,27 @@ function parseYamlFrontmatter(raw: string): Record<string, unknown> {
 
     if (currentListKey && /^\s+-\s+/.test(line)) {
       const val = line.replace(/^\s+-\s+/, '').trim();
-      (out[currentListKey] as unknown[]).push(JSON.parse(val));
+      const kvMatch = val.match(/^([A-Za-z0-9_]+):\s*(.+)$/);
+      if (kvMatch) {
+        currentObjItem = { [kvMatch[1]]: parseScalar(kvMatch[2].trim()) };
+        (out[currentListKey] as unknown[]).push(currentObjItem);
+      } else {
+        currentObjItem = null;
+        (out[currentListKey] as unknown[]).push(parseScalar(val));
+      }
+      continue;
+    }
+
+    if (currentListKey && currentObjItem && /^\s{4,}[A-Za-z0-9_]+:\s*/.test(line)) {
+      const colonIdx = trimmed.indexOf(':');
+      const k = trimmed.slice(0, colonIdx).trim();
+      const v = trimmed.slice(colonIdx + 1).trim();
+      currentObjItem[k] = parseScalar(v);
       continue;
     }
 
     currentListKey = null;
+    currentObjItem = null;
     const colonIdx = line.indexOf(':');
     if (colonIdx === -1) continue;
 
@@ -43,14 +68,8 @@ function parseYamlFrontmatter(raw: string): Record<string, unknown> {
     if (rawVal === '') {
       out[key] = [];
       currentListKey = key;
-    } else if (rawVal === 'true') {
-      out[key] = true;
-    } else if (rawVal === 'false') {
-      out[key] = false;
-    } else if (/^-?\d+(\.\d+)?$/.test(rawVal)) {
-      out[key] = Number(rawVal);
     } else {
-      out[key] = JSON.parse(rawVal);
+      out[key] = parseScalar(rawVal);
     }
   }
 
@@ -179,12 +198,17 @@ describe('Canonical Zod Schemas', () => {
       'Document RAG Agent — ElectrocasNicu',
     );
     expect(parsedProjects.get('agri-rover.mdx')?.visual).toBe('rover');
+    expect(parsedProjects.get('robodk-mcp-copilot.mdx')?.blogSlug).toBe(
+      'building-robodk-mcp-copilot',
+    );
+    expect(parsedProjects.get('robodk-mcp-copilot.mdx')?.repoUrl).toBeUndefined();
 
     for (const slug of [
       'enterprise-agentic-review.mdx',
       'quadyx-autonomy.mdx',
       'electrocasnicu-rag.mdx',
       'agri-rover.mdx',
+      'robodk-mcp-copilot.mdx',
     ]) {
       const highlights = parsedProjects.get(slug)?.highlights;
       expect(highlights?.length, `${slug} highlights length`).toBeGreaterThanOrEqual(1);
@@ -233,7 +257,25 @@ describe('Canonical Zod Schemas', () => {
     );
   });
 
-  it('validates sample blog fixture frontmatter cleanly', () => {
+  it('validates all published blog MDX files and sample fixture cleanly', () => {
+    const blogDir = path.resolve(process.cwd(), 'src', 'content', 'blog');
+    const blogFiles = fs.readdirSync(blogDir).filter((f) => f.endsWith('.mdx')).sort();
+    expect(blogFiles.length).toBeGreaterThanOrEqual(1);
+    expect(blogFiles).toContain('building-robodk-mcp-copilot.mdx');
+
+    for (const file of blogFiles) {
+      const raw = fs.readFileSync(path.join(blogDir, file), 'utf-8');
+      const fm = parseYamlFrontmatter(raw);
+      const parsedPost = BlogFrontmatterSchema.parse(fm);
+      expect(parsedPost.published).toBe(true);
+      if (file === 'building-robodk-mcp-copilot.mdx') {
+        expect(parsedPost.seoTitle).toContain('RoboDK MCP');
+        expect(parsedPost.keywords).toContain('RoboDK MCP');
+        expect(parsedPost.keywords).toContain('RobotDK MCP');
+        expect(parsedPost.faq?.length ?? 0).toBeGreaterThanOrEqual(4);
+      }
+    }
+
     const fixturePath = path.resolve(process.cwd(), 'tests', 'fixtures', 'sample-post.mdx');
     const raw = fs.readFileSync(fixturePath, 'utf-8');
     expect(raw).toContain('Sample CI Fixture');

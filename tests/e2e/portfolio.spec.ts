@@ -12,7 +12,11 @@ function wireBytes(url: string, buf: Buffer): number {
 }
 
 const BASE = '/personal-website';
-const ROUTES = [`${BASE}/`, `${BASE}/blog/`];
+const ROUTES = [
+  `${BASE}/`,
+  `${BASE}/blog/`,
+  `${BASE}/blog/building-robodk-mcp-copilot/`,
+];
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900, hasTouch: false },
@@ -132,6 +136,51 @@ test('Header Morph / <-> /blog/: separated Blog & Theme buttons, single-DOM caps
     'border-radius',
     '9999px',
   );
+
+  // Blog top-right Contact me button & popover (Gmail + LinkedIn + Copy email) next to theme toggle
+  const contactBtn = header.locator('#blog-contact-toggle');
+  const contactPopover = page.locator('#blog-contact-popover');
+  await expect(contactBtn).toBeVisible();
+  await expect(contactBtn).toContainText('Contact me');
+  const blogThemeBox = await header.locator('#theme-toggle.header-theme-dial').boundingBox();
+  const contactBtnBox = await contactBtn.boundingBox();
+  expect(blogThemeBox).not.toBeNull();
+  expect(contactBtnBox).not.toBeNull();
+  expect(
+    contactBtnBox!.x - (blogThemeBox!.x + blogThemeBox!.width),
+    'Theme dial and Contact me button must stay separated side-by-side',
+  ).toBeGreaterThanOrEqual(6);
+
+  await contactBtn.click();
+  await expect(contactPopover).toBeVisible();
+  await expect(contactBtn).toHaveAttribute('aria-expanded', 'true');
+  await expect(contactPopover.locator('a[href*="mail.google.com"]')).toBeVisible();
+  await expect(contactPopover.locator('a[href="https://www.linkedin.com/in/claudiuspan"]')).toBeVisible();
+  await expect(contactPopover.locator('#blog-contact-copy-email')).toHaveCount(0);
+  const contactAxe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(contactAxe.violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(contactPopover).not.toBeVisible();
+  await expect(contactBtn).toHaveAttribute('aria-expanded', 'false');
+
+  // Verify SEO metadata, JSON-LD (TechArticle + BreadcrumbList + FAQPage) & Contact me on blog post
+  await page.goto(`${BASE}/blog/building-robodk-mcp-copilot/`, { waitUntil: 'networkidle' });
+  await expect(page).toHaveTitle(/RoboDK MCP/i);
+  await expect(page.locator('meta[name="keywords"]')).toHaveAttribute('content', /RobotDK MCP/i);
+  const jsonLdTypes = await page.locator('script[type="application/ld+json"]').evaluateAll((els) =>
+    els.map((el) => {
+      try {
+        return JSON.parse(el.textContent || '{}')['@type'];
+      } catch {
+        return null;
+      }
+    }),
+  );
+  expect(jsonLdTypes).toEqual(expect.arrayContaining(['Person', 'TechArticle', 'BreadcrumbList', 'FAQPage']));
+  await expect(page.locator('#faq')).toBeVisible();
+  await expect(header.locator('#blog-contact-toggle')).toBeVisible();
 
   // Zero Download CV CTA anywhere in /blog/ header, and no Open Badge button in /blog/ footer
   await expect(header.locator('a.cta-anodized')).toHaveCount(0);
@@ -541,6 +590,11 @@ test('Single-page sections: split #experience/#education + grad cap, 220x88 pixe
   await expect(page.locator('#proj-electrocasnicu h3')).toHaveText(
     'Document RAG Agent — ElectrocasNicu',
   );
+  await expect(page.locator('#proj-robodk-mcp h3')).toHaveText(
+    'RoboDK MCP Server & Native Copilot Add-in',
+  );
+  await expect(page.locator('#proj-robodk-mcp a[href*="/blog/building-robodk-mcp-copilot/"]')).toBeVisible();
+  await expect(page.locator('#projects')).not.toContainText('CLAUX Engineering Workshop');
 
   // Drones mode active initially
   const certCarousel = page.locator('#cert-drone-carousel');
@@ -598,6 +652,8 @@ test('Single-page sections: split #experience/#education + grad cap, 220x88 pixe
   expect(llmsText).toContain('Robot Process Automation, UiPath');
   expect(llmsText).toContain('Document RAG Agent — ElectrocasNicu');
   expect(llmsText).toContain('Agri-Rover');
+  expect(llmsText).toContain('RoboDK MCP Server & Native Copilot Add-in');
+  expect(llmsText).toContain('/blog/building-robodk-mcp-copilot/');
   expect(llmsText).not.toMatch(/\/resume\/|\/projects\//);
 
   const mdRes = await request.get(`${BASE}/index.md`);

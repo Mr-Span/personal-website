@@ -8,11 +8,15 @@ const PROJECT_ANCHORS: Record<string, string> = {
   'quadyx-autonomy': 'proj-quadyx',
   'electrocasnicu-rag': 'proj-electrocasnicu',
   'agri-rover': 'proj-agri-rover',
+  'robodk-mcp-copilot': 'proj-robodk-mcp',
 };
 
 export const GET: APIRoute = async () => {
   const resume = getResumeData();
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  const publishedPosts = (await getCollection('blog'))
+    .filter((p) => p.data.published)
+    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
   const caseStudies = projects.filter((p) => p.data.tier === 'case-study');
   const showcaseProjects = projects.filter((p) => p.data.tier === 'showcase-card');
 
@@ -45,11 +49,22 @@ export const GET: APIRoute = async () => {
     '## Completed Robotics, AI & Client Showcase Projects',
     ...showcaseProjects.map((p) => {
       const links: string[] = [];
+      if (p.data.blogSlug) links.push(`Story: ${absoluteUrl(`/blog/${p.data.blogSlug}/`)}`);
       if (p.data.liveUrl) links.push(`Live: ${p.data.liveUrl}`);
       if (p.data.visibility === 'public' && p.data.repoUrl) links.push(`Repo: ${p.data.repoUrl}`);
       const linkStr = links.length ? ` (${links.join(' · ')})` : '';
       return `- **${p.data.title}** — ${p.data.outcomeBadge}. ${p.data.summary}${linkStr}`;
     }),
+    ...(publishedPosts.length > 0
+      ? [
+          '',
+          '## Technical Blog',
+          ...publishedPosts.map((post) => {
+            const slug = post.id.replace(/\.mdx$/, '');
+            return `- [${post.data.title}](${absoluteUrl(`/blog/${slug}/`)}) (${post.data.publishedAt.toISOString().slice(0, 10)}, ${post.data.readingTime}) — ${post.data.summary}`;
+          }),
+        ]
+      : []),
     '',
     '## Verified Experience & Credentials',
     ...resume.experience.map(

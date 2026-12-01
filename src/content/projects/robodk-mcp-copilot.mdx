@@ -1,0 +1,26 @@
+---
+title: "RoboDK MCP Server & Native Copilot Add-in"
+tier: "showcase-card"
+visibility: "private"
+category: ["robotics", "ai", "automation"]
+featured: true
+order: 5
+outcomeBadge: "31 MCP Tools · PySide6"
+summary: "Hardened 31-tool FastMCP server and native PySide6 docked Copilot Add-in for RoboDK 6.2.3 — pairing a 0.17 ms warm Robolink singleton, 1,800+ online library robots, viewport vision snapshots, nested-frame batch IK, simulation-only safety locks, and license-free JSON scene undo."
+stack: ["Python", "FastMCP", "RoboDK API", "PySide6", "ACP", "Kinematics"]
+blogSlug: "building-robodk-mcp-copilot"
+highlights:
+  - "Hardened 31-tool FastMCP server with a warm single-thread Robolink singleton (0.17 ms vs 13.93 ms cold), nested-frame batch IK, online catalog loader (1,800+ models), and 67 ms viewport snapshots."
+  - "Native PySide6 RoboDK Add-in connected via ACP with adaptive selection polling, Windows Job Object supervision, and license-free JSON scene export/import + in-place Undo."
+  - "Simulation-only by default: server-side blocks on hardware RUNMODE 4/5/6, embedded Python instruction scanning, path allowlists, and 43 passing live MCP + Add-in tests."
+---
+
+Built around RoboDK 6.2.3 and the official `RoboDK-Agent-Skills`, **RoboDK MCP & Native Copilot** brings conversational cell engineering directly into the RoboDK simulator without sacrificing deterministic kinematics or industrial safety boundaries.
+
+## What Is Built So Far
+
+* **31 hardened MCP tools (`robodk-mcp`):** Session management, cell editing, nested-frame FK/IK solver with batch reachability up to 50 poses, collision checking, official online library search/loading (1,800+ robots, axes, and tools), viewport PNG snapshots as MCP `ImageContent`, and offline program generation.
+* **Warm IPC performance:** A single-thread `ThreadPoolExecutor(max_workers=1)` singleton keeps `Robolink()` warm (`0.17 ms` vs `13.93 ms` cold), with `SolveFK` at `0.11 ms`, `SolveIK` at `0.09 ms`, and batched target creation `5.8x` faster via render toggling.
+* **Native PySide6 Copilot Add-in:** Docked directly alongside the RoboDK viewport with adaptive selection polling, Fast/Deep model switching, deterministic auto-approval for non-destructive simulation tools, and a JSON scene snapshot `UndoManager` that works even on multi-robot free-tier stations without calling `rdk.Save()`.
+* **Safety first (simulation-only by default):** Hardware execution modes (`RUNMODE` 4, 5, and 6) are blocked server-side, `run_program` scans `InstructionList()` to block untrusted embedded Python scripts, and file operations enforce strict path allowlists and stdio isolation.
+* **Live-verified cell workflow:** Tested end to end on an ABB IRB 1200-5/0.9 Gen2 cell with a mounted RobotiQ 2F-85 gripper, custom TCP (`Z = +145 mm`), and a collision-free 10-target joint animation program (`22/22` live MCP tests + `21/21` Add-in tests passing).

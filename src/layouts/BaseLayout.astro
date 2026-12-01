@@ -9,12 +9,23 @@ import Footer from '@/components/Footer.astro';
 import { SITE, absoluteUrl, withBase } from '@/data/site';
 import { getResumeData } from '@/lib/resume-loader';
 
+interface ArticleSeoMeta {
+  publishedTime: string;
+  modifiedTime?: string;
+  tags: string[];
+  section?: string;
+}
+
 interface Props {
   title: string;
   description: string;
   canonicalPath?: string;
   ogType?: 'website' | 'article';
   fullBleedHero?: boolean;
+  keywords?: string[];
+  noindex?: boolean;
+  articleMeta?: ArticleSeoMeta;
+  structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 const {
@@ -23,16 +34,24 @@ const {
   canonicalPath = '/',
   ogType = 'website',
   fullBleedHero = false,
+  keywords = [],
+  noindex = false,
+  articleMeta,
+  structuredData,
 } = Astro.props;
 
 const resume = getResumeData();
 const canonicalUrl = absoluteUrl(canonicalPath);
 const ogImageUrl = absoluteUrl('/og/default.png');
 const isHome = canonicalPath === '/' || canonicalPath === '';
+const robotsContent = noindex
+  ? 'noindex, follow'
+  : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
+  '@id': `${absoluteUrl('/')}#person`,
   name: resume.profile.name,
   jobTitle: resume.profile.headline,
   url: absoluteUrl('/'),
@@ -51,8 +70,27 @@ const personJsonLd = {
     '@type': 'CollegeOrUniversity',
     name: 'Technical University of Cluj-Napoca',
   },
+  knowsAbout: [
+    'RoboDK',
+    'RoboDK MCP',
+    'Model Context Protocol (MCP)',
+    'Industrial Robotics',
+    'Offline Robot Programming',
+    'Agentic AI',
+    'UiPath RPA',
+    'ROS 2',
+    'Computer Vision',
+    'Python',
+    'C++',
+  ],
   sameAs: [SITE.githubUrl, SITE.linkedinUrl, SITE.quadyxUrl],
 };
+
+const extraJsonLd = structuredData
+  ? Array.isArray(structuredData)
+    ? structuredData
+    : [structuredData]
+  : [];
 ---
 
 <!doctype html>
@@ -62,7 +100,9 @@ const personJsonLd = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
     <meta name="author" content={resume.profile.name} />
+    <meta name="robots" content={robotsContent} />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#EFECE7" />
     <meta name="build-sha" content={SITE.buildSha} />
@@ -71,7 +111,7 @@ const personJsonLd = {
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={`${resume.profile.name} — Engineering Notes`}
+      title={`${resume.profile.name} — Technical Blog & Engineering Notes`}
       href={withBase('/rss.xml')}
     />
 
@@ -81,12 +121,32 @@ const personJsonLd = {
     <link rel="preload" href={plexMono400Url} as="font" type="font/woff2" crossorigin />
 
     <!-- Open Graph -->
+    <meta property="og:site_name" content={`${resume.profile.name} — Engineering & Robotics`} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={`${title} — ${resume.profile.name}`} />
+    {articleMeta && (
+      <>
+        <meta property="article:published_time" content={articleMeta.publishedTime} />
+        {articleMeta.modifiedTime && (
+          <meta property="article:modified_time" content={articleMeta.modifiedTime} />
+        )}
+        <meta property="article:author" content={resume.profile.name} />
+        {articleMeta.section && <meta property="article:section" content={articleMeta.section} />}
+        {articleMeta.tags.map((tag) => (
+          <meta property="article:tag" content={tag} />
+        ))}
+      </>
+    )}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image:alt" content={`${title} — ${resume.profile.name}`} />
 
     <!-- Block view-transition snapshot until header DOM & theme state settle -->
     <link rel="expect" href="#site-header" blocking="render" />
@@ -116,6 +176,9 @@ const personJsonLd = {
     </script>
 
     <script type="application/ld+json" set:html={JSON.stringify(personJsonLd)} />
+    {extraJsonLd.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
 
     {SITE.cfBeaconToken && (
       <script
