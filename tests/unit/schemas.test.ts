@@ -201,7 +201,10 @@ describe('Canonical Zod Schemas', () => {
     expect(parsedProjects.get('robodk-mcp-copilot.mdx')?.blogSlug).toBe(
       'building-robodk-mcp-copilot',
     );
-    expect(parsedProjects.get('robodk-mcp-copilot.mdx')?.repoUrl).toBeUndefined();
+    expect(parsedProjects.get('robodk-mcp-copilot.mdx')?.visibility).toBe('public');
+    expect(parsedProjects.get('robodk-mcp-copilot.mdx')?.repoUrl).toBe(
+      'https://github.com/Mr-Span/robodk-mcp-gemini',
+    );
 
     for (const slug of [
       'enterprise-agentic-review.mdx',

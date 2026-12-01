@@ -1,24 +1,26 @@
 ---
-title: "RoboDK MCP Server & Native AI Copilot: From Robotics Student Daydream to 31-Tool Reality"
-seoTitle: "RoboDK MCP Server & AI Copilot (31 Tools, PySide6)"
-seoDescription: "How I built a hardened 31-tool RoboDK MCP (Model Context Protocol) server and native PySide6 AI Copilot — comparing RoboDK MCP alternatives, 0.17 ms warm kinematics, 1,800+ online library robots, simulation-only safety locks, and license-free JSON scene undo."
+title: "robodk-mcp-gemini: Building a 31-Tool RoboDK MCP Server & Gemini AI Copilot (MCP, ACP & A2A)"
+seoTitle: "robodk-mcp-gemini: RoboDK MCP Server & Gemini AI Copilot (MCP, ACP, A2A)"
+seoDescription: "Open-source 31-tool RoboDK MCP server (robodk-mcp-gemini) and native PySide6 Gemini AI Copilot over ACP & A2A-ready agent workflows — comparing RoboDK MCP alternatives, 0.17 ms warm kinematics, 1,800+ online library robots, simulation-only safety locks, and license-free JSON undo."
 publishedAt: 2026-12-01
 updatedAt: 2026-12-01
-tags: ["robotics", "mcp", "robodk", "agentic-ai", "python"]
-keywords: ["RoboDK MCP", "RobotDK MCP", "RoboDK MCP server", "RoboDK AI Copilot", "RoboDK MCP alternatives", "Model Context Protocol robotics", "RoboDK Python API AI", "FastMCP RoboDK", "PySide6 RoboDK Add-in", "offline robot programming AI", "RoboDK Agent Skills"]
-summary: "How an enthusiastic BSc Robotics student's dream of talking directly to RoboDK turned into a hardened 31-tool FastMCP server, a native PySide6 Copilot Add-in, 0.17 ms warm kinematics, and license-free JSON scene undo."
+tags: ["robodk-mcp", "mcp", "gemini", "acp", "a2a", "robotics", "python"]
+keywords: ["robodk-mcp-gemini", "RoboDK MCP", "RobotDK MCP", "RoboDK MCP server", "RoboDK Gemini", "RoboDK AI Copilot", "RoboDK ACP", "RoboDK A2A", "RoboDK MCP alternatives", "Model Context Protocol robotics", "RoboDK Python API AI", "FastMCP RoboDK", "PySide6 RoboDK Add-in", "offline robot programming AI", "RoboDK Agent Skills"]
+summary: "How an enthusiastic BSc Robotics student's dream of talking directly to RoboDK became robodk-mcp-gemini — an open-source 31-tool FastMCP server and native PySide6 Gemini AI Copilot over MCP, ACP, and A2A-ready workflows."
 published: true
 readingTime: "8 min read"
 faq:
-  - question: "What is a RoboDK MCP server and how does it compare to alternatives?"
-    answer: "A RoboDK MCP (Model Context Protocol) server exposes deterministic RoboDK API operations—kinematics, collisions, online library loading, and viewport snapshots—as structured tools any MCP-compatible AI agent can call. Compared to alternatives like one-off generated Python scripts (which run blind without seeing live station state) or standalone Agent Skills (which guide code generation without persistent warm IPC), combining a warm 31-tool FastMCP server with official RoboDK Agent Skills gives sub-millisecond feedback, visual inspection, and enforceable server-side safety boundaries."
-  - question: "Does this work if I am searching for RobotDK MCP or RoboDK AI Copilot integration?"
-    answer: "Yes. Whether referenced as RoboDK MCP or RobotDK MCP, robodk-mcp connects directly to RoboDK 6.2.3 over its official robolink Python API using standard JSON-RPC stdio, so it works both inside the native PySide6 Copilot Add-in and from any external MCP client or coding agent."
-  - question: "Does RoboDK MCP work on the RoboDK Free tier with multiple robots?"
-    answer: "Yes. While RoboDK's built-in rdk.Save() restricts saving multi-robot stations on the free tier, robodk-mcp includes export_scene_json and import_scene_json tools—and an in-place JSON snapshot UndoManager in the PySide6 Add-in—to persist, reconstruct, and revert multi-robot workcells without requiring a paid license."
+  - question: "What is robodk-mcp-gemini and how does it compare to other RoboDK MCP alternatives?"
+    answer: "robodk-mcp-gemini is an open-source 31-tool RoboDK MCP (Model Context Protocol) server paired with a native PySide6 Gemini AI Copilot Add-in over ACP (Agent Client Protocol) and A2A-ready orchestration. Compared to alternatives like one-off generated Python scripts (blind to live viewport state) or minimal station wrappers, it provides 0.17 ms warm kinematics, nested-frame batch IK, 1,800+ online library models, live viewport PNG vision, license-free JSON scene undo, and server-side simulation-only safety locks."
+  - question: "Does robodk-mcp-gemini work with Google Gemini, Claude Desktop, Cursor, ACP, and A2A agents?"
+    answer: "Yes. Whether searched as RoboDK MCP, RobotDK MCP, or robodk-mcp-gemini, the FastMCP server speaks standard JSON-RPC stdio so it plugs directly into Gemini / Antigravity over ACP, multi-agent A2A orchestrators, Claude Desktop, and Cursor, as well as the native PySide6 RoboDK Add-in."
+  - question: "Does robodk-mcp-gemini work on the RoboDK Free tier with multiple robots?"
+    answer: "Yes. While RoboDK's built-in rdk.Save() restricts saving multi-robot stations on the free tier, robodk-mcp-gemini includes export_scene_json and import_scene_json tools—and an in-place JSON snapshot UndoManager in the PySide6 Add-in—to persist, reconstruct, and revert multi-robot workcells without requiring a paid license."
   - question: "Can an AI agent accidentally move a real physical robot through RoboDK MCP?"
     answer: "No by default. ROBODK_ALLOW_REAL_ROBOT defaults to false, hard-blocking hardware execution modes (RUNMODE 4, 5, and 6) server-side across motion, program execution, and code generation tools. Additionally, run_program inspects InstructionList() to block untrusted embedded Python scripts inside .rdk files unless explicitly approved."
 ---
+
+**Open-source repository:** [github.com/Mr-Span/robodk-mcp-gemini](https://github.com/Mr-Span/robodk-mcp-gemini) (MIT License — 31-tool FastMCP server + native PySide6 Gemini Copilot Add-in over **MCP**, **ACP**, and **A2A-ready** workflows).
 
 Back when I was a BSc Robotics student at the Technical University of Cluj-Napoca, **RoboDK** was one of the first pieces of engineering software that made industrial robotics feel real in my hands.
 

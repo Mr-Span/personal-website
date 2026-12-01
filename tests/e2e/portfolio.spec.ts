@@ -591,9 +591,12 @@ test('Single-page sections: split #experience/#education + grad cap, 220x88 pixe
     'Document RAG Agent — ElectrocasNicu',
   );
   await expect(page.locator('#proj-robodk-mcp h3')).toHaveText(
-    'RoboDK MCP Server & Native Copilot Add-in',
+    'robodk-mcp-gemini — RoboDK MCP Server & Gemini AI Copilot',
   );
   await expect(page.locator('#proj-robodk-mcp a[href*="/blog/building-robodk-mcp-copilot/"]')).toBeVisible();
+  await expect(
+    page.locator('#proj-robodk-mcp a[href="https://github.com/Mr-Span/robodk-mcp-gemini"]'),
+  ).toBeVisible();
   await expect(page.locator('#projects')).not.toContainText('CLAUX Engineering Workshop');
 
   // Drones mode active initially
@@ -652,7 +655,8 @@ test('Single-page sections: split #experience/#education + grad cap, 220x88 pixe
   expect(llmsText).toContain('Robot Process Automation, UiPath');
   expect(llmsText).toContain('Document RAG Agent — ElectrocasNicu');
   expect(llmsText).toContain('Agri-Rover');
-  expect(llmsText).toContain('RoboDK MCP Server & Native Copilot Add-in');
+  expect(llmsText).toContain('robodk-mcp-gemini');
+  expect(llmsText).toContain('https://github.com/Mr-Span/robodk-mcp-gemini');
   expect(llmsText).toContain('/blog/building-robodk-mcp-copilot/');
   expect(llmsText).not.toMatch(/\/resume\/|\/projects\//);
 
