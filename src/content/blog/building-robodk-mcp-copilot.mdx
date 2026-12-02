@@ -1,17 +1,17 @@
 ---
-title: "robodk-mcp-gemini: Building a 31-Tool RoboDK MCP Server & Gemini AI Copilot (MCP, ACP & A2A)"
+title: "robodk-mcp-gemini: Building a 33-Tool RoboDK MCP Server & Gemini AI Copilot (MCP, ACP & A2A)"
 seoTitle: "robodk-mcp-gemini: RoboDK MCP Server & Gemini AI Copilot (MCP, ACP, A2A)"
-seoDescription: "Open-source 31-tool RoboDK MCP server (robodk-mcp-gemini) and native PySide6 Gemini AI Copilot over ACP & A2A-ready agent workflows — comparing RoboDK MCP alternatives, 0.17 ms warm kinematics, 1,800+ online library robots, simulation-only safety locks, and license-free JSON undo."
+seoDescription: "Open-source 33-tool RoboDK MCP server (robodk-mcp-gemini) and official PySide6 Gemini AI Copilot (.rdkp) over ACP & A2A-ready agent workflows — comparing RoboDK MCP alternatives, 0.17 ms warm kinematics, native Pick & Place Simulation Events, 1,800+ online library robots, simulation-only safety locks, and license-free JSON undo."
 publishedAt: 2026-12-01
 updatedAt: 2026-12-01
 tags: ["robodk-mcp", "mcp", "gemini", "acp", "a2a", "robotics", "python"]
 keywords: ["robodk-mcp-gemini", "RoboDK MCP", "RobotDK MCP", "RoboDK MCP server", "RoboDK Gemini", "RoboDK AI Copilot", "RoboDK ACP", "RoboDK A2A", "RoboDK MCP alternatives", "Model Context Protocol robotics", "RoboDK Python API AI", "FastMCP RoboDK", "PySide6 RoboDK Add-in", "offline robot programming AI", "RoboDK Agent Skills"]
-summary: "How an enthusiastic BSc Robotics student's dream of talking directly to RoboDK became robodk-mcp-gemini — an open-source 31-tool FastMCP server and native PySide6 Gemini AI Copilot over MCP, ACP, and A2A-ready workflows."
+summary: "How an enthusiastic BSc Robotics student's dream of talking directly to RoboDK became robodk-mcp-gemini — an open-source 33-tool FastMCP server and official PySide6 Gemini AI Copilot Add-in (.rdkp) over MCP, ACP, and A2A-ready workflows."
 published: true
 readingTime: "8 min read"
 faq:
   - question: "What is robodk-mcp-gemini and how does it compare to other RoboDK MCP alternatives?"
-    answer: "robodk-mcp-gemini is an open-source 31-tool RoboDK MCP (Model Context Protocol) server paired with a native PySide6 Gemini AI Copilot Add-in over ACP (Agent Client Protocol) and A2A-ready orchestration. Compared to alternatives like one-off generated Python scripts (blind to live viewport state) or minimal station wrappers, it provides 0.17 ms warm kinematics, nested-frame batch IK, 1,800+ online library models, live viewport PNG vision, license-free JSON scene undo, and server-side simulation-only safety locks."
+    answer: "robodk-mcp-gemini is an open-source 33-tool RoboDK MCP (Model Context Protocol) server paired with an official PySide6 Gemini AI Copilot Add-in (.rdkp) over ACP (Agent Client Protocol) and A2A-ready orchestration. Compared to alternatives like one-off generated Python scripts (blind to live viewport state) or minimal station wrappers, it provides 0.17 ms warm kinematics, nested-frame batch IK, native Pick & Place Simulation Events (Attach/Detach), 1,800+ online library models, live viewport PNG vision, license-free JSON scene undo, and server-side simulation-only safety locks."
   - question: "Does robodk-mcp-gemini work with Google Gemini, Claude Desktop, Cursor, ACP, and A2A agents?"
     answer: "Yes. Whether searched as RoboDK MCP, RobotDK MCP, or robodk-mcp-gemini, the FastMCP server speaks standard JSON-RPC stdio so it plugs directly into Gemini / Antigravity over ACP, multi-agent A2A orchestrators, Claude Desktop, and Cursor, as well as the native PySide6 RoboDK Add-in."
   - question: "Does robodk-mcp-gemini work on the RoboDK Free tier with multiple robots?"
@@ -20,7 +20,7 @@ faq:
     answer: "No by default. ROBODK_ALLOW_REAL_ROBOT defaults to false, hard-blocking hardware execution modes (RUNMODE 4, 5, and 6) server-side across motion, program execution, and code generation tools. Additionally, run_program inspects InstructionList() to block untrusted embedded Python scripts inside .rdk files unless explicitly approved."
 ---
 
-**Open-source repository:** [github.com/Mr-Span/robodk-mcp-gemini](https://github.com/Mr-Span/robodk-mcp-gemini) (MIT License — 31-tool FastMCP server + native PySide6 Gemini Copilot Add-in over **MCP**, **ACP**, and **A2A-ready** workflows).
+**Open-source repository:** [github.com/Mr-Span/robodk-mcp-gemini](https://github.com/Mr-Span/robodk-mcp-gemini) (MIT License — 33-tool FastMCP server + official `.rdkp` PySide6 Gemini Copilot Add-in over **MCP**, **ACP**, and **A2A-ready** workflows).
 
 Back when I was a BSc Robotics student at the Technical University of Cluj-Napoca, **RoboDK** was one of the first pieces of engineering software that made industrial robotics feel real in my hands.
 
@@ -30,7 +30,7 @@ And yet, right alongside that student enthusiasm, there was a recurring daydream
 
 > *"What if I could just describe the workcell I want to test — pick a robot from the catalog, mount a gripper, compute a reachable trajectory, check collisions, and iterate on it like pair-programming with a senior robotics engineer?"*
 
-At the time, that sounded like pure science fiction. Today, after years of building production enterprise automation, Agentic AI workflows, and autonomous UAV perception systems, the **Model Context Protocol (MCP)** finally closed the gap between LLM reasoning and deterministic industrial geometry. That old student daydream just became real: I built a hardened **31-tool `robodk-mcp` server** paired with a **native PySide6 Copilot Add-in** docked right beside the RoboDK 3D viewport.
+At the time, that sounded like pure science fiction. Today, after years of building production enterprise automation, Agentic AI workflows, and autonomous UAV perception systems, the **Model Context Protocol (MCP)** finally closed the gap between LLM reasoning and deterministic industrial geometry. That old student daydream just became real: I built a hardened **33-tool `robodk-mcp` server** paired with an **official PySide6 Copilot Add-in (`.rdkp`)** docked right beside the RoboDK 3D viewport.
 
 ## Why LLMs Alone Cannot Program Robots
 
@@ -46,7 +46,7 @@ Rather than inventing a fragile fourth background service with custom sockets, t
 PySide6 RoboDK Add-in (Qt.Tool docked panel + adaptive SelectionPoller)
   └─ QProcess (supervised via Windows Job Object: KILL_ON_JOB_CLOSE)
        └─ Agent Control Protocol (ACP) harness
-            └─ robodk-mcp (FastMCP server, 31 hardened tools + 7 official RoboDK Skills)
+            └─ robodk-mcp (FastMCP server, 33 hardened tools + 7 official RoboDK Skills)
                  └─ Persistent single-thread Robolink() IPC -> RoboDK 6.2.3
 ```
 
@@ -65,14 +65,14 @@ An engineering copilot loses its magic the moment every tool call lags for secon
 * **Batched target creation:** Wrapping multi-target generation in `Render(False)` / `Render(True)` cut a 20-target sequence from `137.43 ms` down to **`23.67 ms`** (**5.8x faster**).
 * **Giving the agent eyes:** `Command("Snapshot")` captures the active 3D viewport in `66.89 ms` (~149 KB PNG) and streams it back as native MCP `ImageContent` (backed by a 20-file LRU cache), so the model can visually verify gripper orientation, clearance, and cell layout instead of flying blind.
 
-## What `robodk-mcp` Can Do Today (31 Tools)
+## What `robodk-mcp` Can Do Today (33 Tools)
 
-The server exposes **31 focused tools** grouped around real offline-programming workflows, paired with RoboDK's 7 official Agent Skills (`robodk-api`, `robodk-shape-builder`, `robodk-station-audit`, `robodk-post-processor-builder`, `robodk-driver-builder`, `robodk-addin`, and `robodk-real-robot-control`):
+The server exposes **33 focused tools** grouped around real offline-programming workflows, paired with RoboDK's 7 official Agent Skills (`robodk-api`, `robodk-shape-builder`, `robodk-station-audit`, `robodk-post-processor-builder`, `robodk-driver-builder`, `robodk-addin`, and `robodk-real-robot-control`):
 
 1. **Session & License-Free Persistence:** `station_status`, `start_robodk`, `new_station`, `open_station`, `save_station`, `export_scene_json`, `import_scene_json`, and `set_run_mode`.
 2. **Spatial Context, Vision & Online Robot Library:** `get_active_context`, `list_items`, `get_item_details` (including world and local bounding boxes), `render_snapshot`, `list_library_files`, `list_post_processors`, plus **`search_online_library`** and **`load_online_library_model`** — giving the agent direct search and download access to **1,800+ official RoboDK robots, external axes, and tools** filtered by brand, DOF, reach (mm), payload (kg), and application, with 24-hour local catalog caching.
 3. **Workcell Editing:** `add_file`, `add_frame`, `add_tool`, `add_target`, `set_item_pose`, `reparent_item`, `configure_item`, and `delete_item`.
-4. **Kinematics, Collisions & Offline Programming:** `solve_kinematics` (including batch reachability up to 50 poses), `check_collisions`, `set_robot_joints`, `move_robot`, `create_program`, `run_program`, and `generate_program`.
+4. **Kinematics, Collisions, Pick & Place Simulation Events & Offline Programming:** `solve_kinematics` (including batch reachability up to 50 poses), `check_collisions`, `set_robot_joints`, `move_robot`, `gripper_action`, `add_program_event`, `create_program` (supporting ordered `movej`/`movel` + native `INS_TYPE_EVENT` `attach`/`detach` + `pause`/`set_do`), `run_program`, and `generate_program`.
 
 ### Fixing Nested Reference-Frame Inverse Kinematics
 
@@ -110,7 +110,7 @@ When an AI agent controls a robotics tool, safety boundaries cannot live only in
 
 Seeing the whole stack run live against RoboDK 6.2.3 felt like closing a six-year loop from my university labs.
 
-In a live conversational session, the copilot inspected an **ABB IRB 1200-5/0.9 Gen2** cell, searched the online RoboDK library for a compatible parallel gripper, downloaded and mounted a **RobotiQ 2F-85 Gripper** directly onto the robot flange, zeroed the base offset, configured `TCP_RobotiQ_2F85` at `Z = +145 mm`, and generated a collision-free 10-target joint animation program (`13` instructions, `4,374 mm` path length, `14.1 s` cycle time) — all verified by **22/22 live MCP tests**, **21/21 Add-in unit tests**, and `0` errors on RoboDK's official Add-in validator.
+In live conversational sessions, the copilot has built and validated single-robot, dual-robot handoff (`20.79 s` cycle, `0` collisions across `192` pairs), and full 4-robot assembly lines (`67.47 s` cycle, `23.06 m` path, `0` collisions across `1,026` pairs) purely through `robodk-mcp` — verified by **23/23 live MCP tests**, **21/21 Add-in unit tests**, and `0` errors / `0` warnings on RoboDK's official `.rdkp` validator.
 
 ## Comparing RoboDK MCP vs. Alternatives
 
